@@ -142,6 +142,27 @@ splays the node, so the tree never contains the same key twice (like
 `std::map`). The `value` field comes from the course interface. Every key
 comparison in the loops counts as one comparison in the metrics.
 
+### Ambiguities and our choices
+
+The paper leaves some details open, and the course interface adds a few
+constraints. These are our decisions.
+
+| Question | What the paper says | Our choice |
+|---|---|---|
+| Inserting a key that is already in the tree | Not covered (it treats items as distinct) | Update the value and splay that node, so a key appears only once |
+| Which node to splay when the key is not found | The last node visited | Same as the paper |
+| Bottom-up or top-down splaying | Both, with the same amortized bounds | Bottom-up, because the course `Node` has a parent pointer. Top-down is the optional #24 |
+| `find` is `const` in the course interface, but splaying changes the tree | Not applicable (the paper doesn't deal with C++) | The root pointer is `mutable` |
+
+**About `const find`.** Splaying never changes the set of keys and values,
+only the shape of the tree, so `find` is still const from the user's point
+of view. Inside a const method the root pointer itself can't be reassigned,
+but the nodes it points to can still be modified, so rotations work. The
+only thing that needs `mutable` is reassigning the root. We chose this over
+`const_cast` (a hack that hides the problem), over not splaying in `find`
+(which would break the paper's guarantees) and over removing `const` (which
+would change the course interface).
+
 ## Implementation
 
 ## Testing
