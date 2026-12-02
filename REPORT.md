@@ -24,6 +24,63 @@ preliminary form in a conference paper.
 
 ## Reconstruction and pseudocode
 
+### Splaying
+
+The paper defines splaying through rotations and three cases (zig, zig-zig,
+zig-zag), described in words and figures. We write it as pseudocode in the
+style of CLRS. Each node has fields `key`, `left`, `right` and `p` (parent);
+`T.root` is the root of the tree.
+
+**Rotation.** Moves x one level up, above its parent, keeping the symmetric
+order of the keys.
+
+    ROTATE(T, x)
+        p = x.p
+        g = p.p
+        if x == p.left
+            p.left = x.right
+            if x.right != NULL
+                x.right.p = p
+            x.right = p
+        else
+            p.right = x.left
+            if x.left != NULL
+                x.left.p = p
+            x.left = p
+        p.p = x
+        x.p = g
+        if g == NULL
+            T.root = x
+        elseif g.left == p
+            g.left = x
+        else
+            g.right = x
+
+**Splay.** Moves x to the root.
+
+    SPLAY(T, x)
+        while x.p != NULL
+            p = x.p
+            g = p.p
+            if g == NULL                                // zig
+                ROTATE(T, x)
+            elseif (x == p.left) == (p == g.left)      // zig-zig
+                ROTATE(T, p)
+                ROTATE(T, x)
+            else                                       // zig-zag
+                ROTATE(T, x)
+                ROTATE(T, x)
+
+**From the paper:** the rotation, the three cases and the order of the
+rotations in each case (in zig-zig the parent is rotated first, which is
+what gives splaying its guarantees).
+
+**Our choices:** the paper notes that bottom-up splaying needs a way back up
+the access path. We use parent pointers, because the node structure given
+by the course has a parent field. Updating `T.root`, the test that
+separates zig-zig from zig-zag, and writing it as a loop are also ours.
+Every call to ROTATE counts as one rotation in the metrics.
+
 ## Implementation
 
 ## Testing
