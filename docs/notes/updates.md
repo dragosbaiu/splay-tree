@@ -1,6 +1,6 @@
 # Notes: update operations and variants
 
-Source: Sleator & Tarjan 1985, Sections 3 and 4.
+Source: Sleator & Tarjan 1985, Sections 3 to 6.
 
 ## Operations
 
@@ -22,7 +22,7 @@ then splay the new node; delete = normal BST delete then splay the parent
 of the removed node. Both cost O(log n) amortized.
 
 The course interface only has insert and find, so we need access and
-insert. Which insert version we use is decided in #15.
+insert. We use BST insert then splay (see REPORT.md).
 
 ## Top-down splaying
 
