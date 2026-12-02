@@ -1,0 +1,20 @@
+# Build output
+build/
+*.o
+*.out
+*.exe
+*.a
+*.so
+*.dSYM/
+
+# Binaries
+/bin/
+test_splay
+bench_splay
+
+# OS
+.DS_Store
+
+# Editors / IDEs
+.vscode/
+.idea/
