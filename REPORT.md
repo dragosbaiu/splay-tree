@@ -81,6 +81,67 @@ by the course has a parent field. Updating `T.root`, the test that
 separates zig-zig from zig-zag, and writing it as a loop are also ours.
 Every call to ROTATE counts as one rotation in the metrics.
 
+### Access and insert
+
+The paper describes access and two versions of insert. Each node also has a
+field `value`, because the course interface stores a value with each key.
+
+**Access.** Normal BST search. If the key is found, that node is splayed.
+If not, the last node visited is splayed, so even an unsuccessful search
+restructures the tree. This is what `find` does.
+
+    ACCESS(T, k)
+        x = T.root
+        last = NULL
+        while x != NULL
+            last = x
+            if k == x.key
+                SPLAY(T, x)
+                return x
+            elseif k < x.key
+                x = x.left
+            else
+                x = x.right
+        if last != NULL
+            SPLAY(T, last)
+        return NULL
+
+**Insert.** Normal BST insert, then the new node is splayed to the root.
+If the key is already in the tree, its value is replaced and that node is
+splayed instead.
+
+    INSERT(T, k, v)
+        y = NULL
+        x = T.root
+        while x != NULL
+            y = x
+            if k == x.key
+                x.value = v
+                SPLAY(T, x)
+                return
+            elseif k < x.key
+                x = x.left
+            else
+                x = x.right
+        z = new node with key k, value v, left = right = NULL
+        z.p = y
+        if y == NULL
+            T.root = z
+        elseif k < y.key
+            y.left = z
+        else
+            y.right = z
+        SPLAY(T, z)
+
+**From the paper:** splaying the last node visited when the key isn't
+found, and the "BST insert, then splay" version of insert (the paper also
+gives a version based on splitting the tree, which we don't use).
+
+**Our choices:** if the key already exists, insert updates its value and
+splays the node, so the tree never contains the same key twice (like
+`std::map`). The `value` field comes from the course interface. Every key
+comparison in the loops counts as one comparison in the metrics.
+
 ## Implementation
 
 ## Testing
