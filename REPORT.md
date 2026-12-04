@@ -22,6 +22,43 @@ preliminary form in a conference paper.
 
 ## History and context
 
+### Terminology and curiosities
+
+**The paper's vocabulary.** Some of the paper's terms differ from the ones
+used in our report and code.
+
+| In the paper | Meaning | In our report and code |
+|---|---|---|
+| item | an element of an ordered set, stored in a node | `key` with its `value` |
+| symmetric order | smaller items on the left, larger on the right | BST order; `inorder` visits it |
+| access | search for an item, then splay | `find` |
+| splaying | moving a node to the root with rotations in a fixed pattern | `splay` |
+| zig, zig-zig, zig-zag | the three cases of a splaying step | the three branches of `splay` |
+| self-adjusting | restructures itself while it is used, with no explicit balance rule | no balance fields in `Node` |
+| amortized time | time per operation averaged over a worst-case sequence | used for all our bounds |
+| size, rank, potential | quantities used only in the analysis | not stored in the tree |
+
+**The name.** The paper introduces "splay tree" and "splaying" but we found no
+explanation of why the word "splay" was chosen.
+
+**Earlier heuristics.** Moving accessed items up was not new. The paper
+discusses single rotation and the "move to root" rule studied by Allen and
+Munro and by Bitner, and explains that neither is efficient in the amortized
+sense. What changes in splaying is the order of the rotations, above all in
+the zig-zig case.
+
+**Logarithms.** All logarithms in the paper's analysis are binary.
+
+**Independent discovery.** The paper credits Huddleston with independently
+obtaining some of the bounds for the update operations.
+
+**Open questions.** The authors did not only prove bounds: they also left
+conjectures, the best known being dynamic optimality.
+
+**Recognition.** In 1999 Sleator and Tarjan received the ACM Paris Kanellakis
+Theory and Practice Award for the invention of the splay tree
+(https://awards.acm.org/award-recipients/tarjan_1092048).
+
 ## Reconstruction and pseudocode
 
 ### Splaying
