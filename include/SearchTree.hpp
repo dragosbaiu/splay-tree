@@ -13,6 +13,8 @@ struct Node {
 };
 
 class SearchTree {
+    friend struct TreeInspector;
+
 public:
     SearchTree() = default;
     ~SearchTree();

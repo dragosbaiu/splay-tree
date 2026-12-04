@@ -14,3 +14,4 @@ inline int failures = 0;
     } while (false)
 
 void test_edge_cases();
+void test_random();
