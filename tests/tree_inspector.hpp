@@ -7,6 +7,7 @@
 
 struct TreeInspector {
     static const Node* root(const SearchTree& t) { return t.root; }
+    static Node*& root_slot(SearchTree& t) { return t.root; }
 
     static bool valid(const SearchTree& t, std::size_t expected_size) {
         struct Item {
