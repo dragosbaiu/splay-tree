@@ -57,6 +57,9 @@ void SearchTree::insert(int key, int val, heritage::TreeMetrics& m) {
     while (x != nullptr) {
         parent = x;
         ++depth;
+        if (depth > m.max_depth) {
+            m.max_depth = depth;
+        }
         ++m.key_compares;
         if (key == x->key) {
             x->value = val;
