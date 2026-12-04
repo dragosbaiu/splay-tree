@@ -26,5 +26,7 @@ public:
     void clear() noexcept;
 
 private:
+    void rotate(Node* x, heritage::TreeMetrics& m) const;
+
     mutable Node* root{nullptr}; //mut bcs find is const, but splaying can change root
 };
