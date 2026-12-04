@@ -4,6 +4,7 @@ int main() {
     test_edge_cases();
     test_random();
     test_rotations();
+    test_large();
 
     if (failures != 0) {
         std::cerr << failures << " check(s) failed\n";
