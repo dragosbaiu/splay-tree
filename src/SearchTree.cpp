@@ -48,3 +48,37 @@ void SearchTree::splay(Node* x, heritage::TreeMetrics& m) const {
         }
     }
 }
+
+void SearchTree::insert(int key, int val, heritage::TreeMetrics& m) {
+    Node* parent = nullptr;
+    Node* x = root;
+    std::size_t depth = 0;
+
+    while (x != nullptr) {
+        parent = x;
+        ++depth;
+        ++m.key_compares;
+        if (key == x->key) {
+            x->value = val;
+            splay(x, m);
+            return;
+        }
+        x = key < x->key ? x->left : x->right;
+    }
+
+    Node* node = new Node{key, val, nullptr, nullptr, parent};
+    ++m.node_allocs;
+    if (depth + 1 > m.max_depth) {
+        m.max_depth = depth + 1;
+    }
+
+    if (parent == nullptr) {
+        root = node;
+    } else if (key < parent->key) {
+        parent->left = node;
+    } else {
+        parent->right = node;
+    }
+
+    splay(node, m);
+}
