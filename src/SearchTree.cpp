@@ -129,3 +129,26 @@ bool SearchTree::find(int key, int& out, heritage::TreeMetrics& m) const {
     }
     return false;
 }
+
+void SearchTree::inorder(int* out_buf, std::size_t cap) const {
+    Node* x = root;
+    while (x != nullptr && x->left != nullptr) {
+        x = x->left;
+    }
+
+    for (std::size_t i = 0; x != nullptr && i < cap; ++i) {
+        out_buf[i] = x->key;
+
+        if (x->right != nullptr) {
+            x = x->right;
+            while (x->left != nullptr) {
+                x = x->left;
+            }
+        } else {
+            while (x->parent != nullptr && x == x->parent->right) {
+                x = x->parent;
+            }
+            x = x->parent;
+        }
+    }
+}
