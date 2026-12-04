@@ -15,3 +15,4 @@ inline int failures = 0;
 
 void test_edge_cases();
 void test_random();
+void test_rotations();
