@@ -103,3 +103,29 @@ void SearchTree::clear() noexcept {
 SearchTree::~SearchTree() {
     clear();
 }
+
+bool SearchTree::find(int key, int& out, heritage::TreeMetrics& m) const {
+    Node* last = nullptr;
+    Node* x = root;
+    std::size_t depth = 0;
+
+    while (x != nullptr) {
+        last = x;
+        ++depth;
+        if (depth > m.max_depth) {
+            m.max_depth = depth;
+        }
+        ++m.key_compares;
+        if (key == x->key) {
+            out = x->value;
+            splay(x, m);
+            return true;
+        }
+        x = key < x->key ? x->left : x->right;
+    }
+
+    if (last != nullptr) {
+        splay(last, m);
+    }
+    return false;
+}
