@@ -82,3 +82,24 @@ void SearchTree::insert(int key, int val, heritage::TreeMetrics& m) {
 
     splay(node, m);
 }
+
+void SearchTree::clear() noexcept {
+    Node* x = root;
+    while (x != nullptr) {
+        if (x->left != nullptr) {
+            Node* l = x->left;
+            x->left = l->right;
+            l->right = x;
+            x = l;
+        } else {
+            Node* r = x->right;
+            delete x;
+            x = r;
+        }
+    }
+    root = nullptr;
+}
+
+SearchTree::~SearchTree() {
+    clear();
+}
