@@ -31,3 +31,20 @@ void SearchTree::rotate(Node* x, heritage::TreeMetrics& m) const {
 
     ++m.rotations;
 }
+
+void SearchTree::splay(Node* x, heritage::TreeMetrics& m) const {
+    while (x->parent != nullptr) {
+        Node* p = x->parent;
+        Node* g = p->parent;
+
+        if (g == nullptr) {
+            rotate(x, m);
+        } else if ((x == p->left) == (p == g->left)) {
+            rotate(p, m);
+            rotate(x, m);
+        } else {
+            rotate(x, m);
+            rotate(x, m);
+        }
+    }
+}
