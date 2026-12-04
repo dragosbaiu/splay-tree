@@ -17,3 +17,4 @@ void test_edge_cases();
 void test_random();
 void test_rotations();
 void test_large();
+void test_metrics();
