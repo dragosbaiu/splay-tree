@@ -1,0 +1,16 @@
+#pragma once
+
+#include <iostream>
+
+inline int failures = 0;
+
+#define CHECK(cond)                                                        \
+    do {                                                                   \
+        if (!(cond)) {                                                     \
+            std::cerr << __FILE__ << ":" << __LINE__ << ": failed: " #cond \
+                      << "\n";                                             \
+            ++failures;                                                    \
+        }                                                                  \
+    } while (false)
+
+void test_edge_cases();
