@@ -35,11 +35,17 @@ lists and a self-adjusting heap. Both papers also use splaying to simplify the
 authors' earlier data structure for dynamic trees (link/cut trees): the 1983
 paper announces it, and the 1985 paper works it out.
 
-**Concerns of the time.** Storage mattered. The first advantage the 1983 paper
-lists is that self-adjusting trees save at least one bit per node, because no
-balance information is stored. The 1985 paper makes the same point against
-balanced trees, and when it discusses parent pointers it explains how to get
-the same effect without extra space, in case space is expensive.
+**Concerns of the time.** Storage mattered. Memory on the personal computers of
+the time was measured in kilobytes: the Osborne 1 of 1981, the first
+mass-produced portable computer, had 64 KB, and the Apple Lisa of 1983 came
+with 1 MB of RAM (Computer History Museum,
+https://www.computerhistory.org/timeline/1981/ and
+https://www.computerhistory.org/timeline/1983/). The papers reflect this. The
+first advantage the 1983 paper lists is that self-adjusting trees save at least
+one bit per node, because no balance information is stored. The 1985 paper
+makes the same point against balanced trees, and when it discusses parent
+pointers it explains how to get the same effect without extra space, in case
+space is expensive.
 
 ### From the conference paper to the journal paper
 
