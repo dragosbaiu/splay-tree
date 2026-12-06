@@ -22,6 +22,37 @@ preliminary form in a conference paper.
 
 ## History and context
 
+### Authors and context
+
+**The authors.** Both papers are by Daniel Sleator and Robert Tarjan, who were
+at Bell Laboratories in Murray Hill, New Jersey. The journal paper was received
+in February 1984 and published in July 1985.
+
+**Part of a larger program.** The 1985 paper presents itself as a continuation
+of the authors' research on amortized complexity and self-adjusting data
+structures, which included an amortized analysis of the move-to-front rule for
+lists and a self-adjusting heap. Both papers also use splaying to simplify the
+authors' earlier data structure for dynamic trees (link/cut trees): the 1983
+paper announces it, and the 1985 paper works it out.
+
+**Concerns of the time.** Storage mattered. The first advantage the 1983 paper
+lists is that self-adjusting trees save at least one bit per node, because no
+balance information is stored. The 1985 paper makes the same point against
+balanced trees, and when it discusses parent pointers it explains how to get
+the same effect without extra space, in case space is expensive.
+
+### From the conference paper to the journal paper
+
+| | 1983 (STOC) | 1985 (JACM) |
+|---|---|---|
+| Scope | Self-adjusting heaps and search trees | Search trees only, plus lexicographic trees and link/cut trees |
+| Central operation | `splay(i, s)` on an item; access, insert, delete, join and split are all built from it | Splaying at a node; the same operations are defined with it |
+| Insert | Split at i, then make i the new root | The same, plus "BST insert, then splay the new node", which is the version we use |
+| Analysis | Credits stored on the nodes, with rank r(x) = ⌊lg tw(x)⌋ and weights ≥ 1 | A potential function with r(x) = log s(x), using the continuous logarithm, which makes the bound tighter by a factor of two |
+| Results | O(m log n) for any sequence; within a constant factor of any static tree plus O(n²); a "log(Δt)" theorem stated without proof | Balance, static optimality, static finger, working set and a unified theorem |
+| Variants | "Move half way to the root", items in external nodes, ranks stored in the nodes | Semi-splaying (also top-down) and conditional splaying |
+| Dynamic optimality | Stated informally; a rigorous version promised for the full paper | Formal conjecture, plus the dynamic finger and traversal conjectures |
+
 ### Terminology and curiosities
 
 **The paper's vocabulary.** Some of the paper's terms differ from the ones
