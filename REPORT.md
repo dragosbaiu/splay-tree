@@ -268,6 +268,77 @@ would change the course interface).
 
 ## Implementation
 
+The code is in `include/SearchTree.hpp` and `src/SearchTree.cpp`, in C++20.
+
+**Interface.** We implement the interface given by the course. A `Node` holds
+an `int` key, an `int` value and three pointers: left child, right child and
+parent. `SearchTree` offers four operations:
+
+- `insert(key, val, m)` inserts a key with its value, or updates the value if
+  the key is already present;
+- `find(key, out, m)` returns whether the key is present and, if so, writes its
+  value to `out`; otherwise `out` is left unchanged;
+- `inorder(out_buf, cap)` writes up to `cap` keys in increasing order;
+- `clear()` deletes all nodes.
+
+`insert` and `find` take a `heritage::TreeMetrics` to record their cost.
+
+**From the paper and ours.** The algorithm is the paper's: bottom-up splaying
+with its three cases, access that splays the last node visited when the key is
+missing, and insertion as a normal BST insert followed by a splay of the new
+node. The engineering choices below are ours; the reasoning behind the main
+ones is under Reconstruction and pseudocode.
+
+**Parent pointers.** Bottom-up splaying must walk back up the access path. We
+use the parent pointer of the course `Node` for this, so `rotate` and `splay`
+need no stack. `rotate` keeps all three pointers consistent and updates the
+root when the rotated node reaches the top.
+
+**Duplicate keys.** The paper treats items as distinct. When `insert` finds a
+key that is already present, it overwrites the value and splays that node, so
+each key appears at most once, as in `std::map`.
+
+**`const find`.** The course declares `find` as `const`, but splaying changes
+the shape of the tree. Since the keys and values never change, only their
+arrangement, we keep `find` const and declare the root pointer `mutable`: it is
+the only member that splaying has to reassign. `rotate` and `splay` are `const`
+for the same reason, as they only modify nodes through pointers.
+
+**No recursion.** A splay tree can become a path of n nodes, for example after
+inserting keys in sorted order, so any recursive function on the tree could
+overflow the stack. Every function is iterative. `inorder` starts at the
+leftmost node and moves to each successor using the parent pointers: the
+leftmost node of the right subtree if there is one, otherwise the first
+ancestor of which the node is in the left subtree. It stops after `cap` keys,
+uses constant extra memory and does not splay, so it does not change the tree.
+`clear` also uses constant extra memory: while the current node has a left
+child it rotates that child up, and when there is no left child it deletes the
+node and continues to the right. Every node is deleted exactly once, without a
+stack.
+
+**Memory ownership.** The tree owns its nodes. Each insertion of a new key
+allocates exactly one node with `new`, and nodes are freed only by `clear`,
+which the destructor calls. `clear` sets the root back to null, so the tree
+can be reused, and calling it twice is safe. Because the tree holds raw
+pointers, copying it would make two trees share, and later delete, the same
+nodes; the copy constructor and copy assignment are therefore deleted. As the
+destructor is user-declared, no move operations are generated either, so a
+tree can be neither copied nor moved. The tree itself uses no standard
+containers or smart pointers.
+
+**Metrics.** `insert` and `find` add to the `TreeMetrics` they receive; the
+caller resets it when needed.
+
+- `key_compares`: one per node visited. The code tests `==` and then `<`, but
+  we count this as a single three-way comparison.
+- `rotations`: one per call to `rotate`, so zig counts 1 and zig-zig and
+  zig-zag count 2. This is the paper's cost measure for splaying.
+- `max_depth`: the deepest level reached by a search, counting the root as 1;
+  for a new key, the level where its node is created.
+- `node_allocs`: one per `new Node`, so updating an existing key counts 0.
+- `peak_aux_bytes`: always 0, because no operation uses auxiliary memory.
+- `elapsed_us`: not set by the tree; the benchmarks measure it.
+
 ## Testing
 
 ## Complexity analysis
