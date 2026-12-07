@@ -378,6 +378,69 @@ our metrics. As mentioned under "Concerns of the time", the paper also shows
 how to avoid the parent pointer, storing two pointers per node at the cost of
 reaching a node's parent in up to two steps.
 
+### Variants and open problems
+
+**Top-down splaying.** Bottom-up splaying first walks down to the node and then
+rotates on the way back up. The paper also gives a top-down version that splays
+during the search, in a single pass and without parent pointers. While it
+descends, it keeps the items already known to be smaller than the target in a
+left tree and those known to be larger in a right tree; at the end the target
+becomes the root, with the left and right trees as its subtrees. A simplified
+version treats the zig-zag case like a zig. The access lemma holds for both
+with the same constant 3. The paper considers top-down more efficient when
+splaying follows an access, and bottom-up appropriate when there is already a
+pointer to the node to splay, but adds that experiments are needed to find the
+most practical method.
+
+**Semi-splaying.** To reduce the amount of restructuring, semi-splaying changes
+only the zig-zig case: after rotating the parent with the grandparent, it does
+not rotate x but continues from the parent. The accessed node does not always
+reach the root, but every node on the path still ends up at about half its
+depth, and the access lemma holds with constant 2 instead of 3. The paper
+expects semi-splaying to do better when the access pattern is stable, and full
+splaying to adapt much faster when it changes.
+
+**Conditional splaying.** Another way to restructure less is to splay only
+sometimes. If the tree is splayed only when the access path is long, the total
+time spent splaying no longer depends on the number of accesses; however,
+deciding when a path is long needs the item weights in advance, which the paper
+calls antithetical to self-adjustment. Alternatively, splaying can be stopped
+completely at a random moment and the tree used as a static tree from then on:
+if the access probabilities are fixed and accesses are independent, the
+resulting tree is expected to be within a constant factor of the optimum.
+
+**Other applications.** The paper uses splaying in two more elaborate
+structures: lexicographic search trees, for sets of strings, and the link/cut
+trees mentioned above. Link/cut trees maintain a forest of rooted trees under
+operations such as link, cut and finding the minimum cost on a path to the
+root, and are used in network optimization algorithms such as maximum flow.
+Using splay trees in place of biased trees gives a much simpler structure with
+O(log n) amortized time per operation.
+
+**Open problems.** The paper ends with three conjectures, which it could not
+prove:
+
+- Dynamic optimality: on any sequence of accesses, splaying is within a
+  constant factor (plus O(n)) of any algorithm that accesses items by walking
+  down from the root and may rotate the tree in any way between accesses, even
+  one that knows the whole sequence in advance.
+- Dynamic finger: accessing an item is cheap if it is close, in key order, to
+  the item accessed just before.
+- Traversal: accessing the items in the preorder of any other tree with the
+  same items takes O(n) time in total.
+
+The authors base their belief in dynamic optimality on the corresponding result
+they proved for the move-to-front rule on lists, and note that it would imply
+the other two. They proved one special case of the traversal conjecture,
+accessing all items in symmetric order, which takes O(n) time in total.
+
+**What happened later.** According to Iacono's survey (2013), the dynamic
+finger conjecture was proved by Cole and others in 2000, but dynamic optimality
+is still open: no binary search tree, splay tree or otherwise, is known to be
+dynamically optimal. The best known guarantee comes from Tango trees (Demaine,
+Harmon, Iacono and Pătraşcu), a different structure built to be within a
+factor O(log log n) of the optimum.
+
 ## Experimental evaluation
 
 ## Legacy and real-world use
