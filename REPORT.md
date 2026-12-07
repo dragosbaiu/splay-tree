@@ -52,8 +52,7 @@ space is expensive.
 Both papers open by explaining which search trees already existed and why the
 authors were not satisfied with them.
 
-**Balanced trees.** AVL trees (Adel'son-Vel'skii and Landis, 1962), trees of
-bounded balance (Nievergelt and Reingold, 1973) and B-trees (Bayer and
+**Balanced trees.** AVL trees (Adel'son-Vel'skii and Landis, 1962), weight-balanced trees, also called trees of bounded balance (Nievergelt and Reingold, 1973) and B-trees (Bayer and
 McCreight, 1972) guarantee O(log n) time per operation in the worst case, by
 keeping an explicit balance condition. Besides the extra space for balance
 information mentioned above, the authors point out that their algorithms have
