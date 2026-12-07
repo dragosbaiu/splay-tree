@@ -25,9 +25,6 @@
     (Terminology and curiosities).
 
 ## Textbooks
-- **Knuth, D. E. (1998).** *The Art of Computer Programming, Vol. 3: Sorting and Searching*
-  (2nd ed.). Addison-Wesley. ISBN 978-0201896855.
-  - **Used for:** the search trees that came before splay trees (What existed before).
 - **Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022).**
   *Introduction to Algorithms* (4th ed.). MIT Press. ISBN 978-0262046305.
   - **Used for:** the pseudocode style in Reconstruction.

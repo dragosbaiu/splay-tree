@@ -47,6 +47,32 @@ makes the same point against balanced trees, and when it discusses parent
 pointers it explains how to get the same effect without extra space, in case
 space is expensive.
 
+### What existed before
+
+Both papers open by explaining which search trees already existed and why the
+authors were not satisfied with them.
+
+**Balanced trees.** AVL trees (Adel'son-Vel'skii and Landis, 1962), weight-balanced trees, also called trees of bounded balance (Nievergelt and Reingold, 1973) and B-trees (Bayer and
+McCreight, 1972) guarantee O(log n) time per operation in the worst case, by
+keeping an explicit balance condition. Besides the extra space for balance
+information mentioned above, the authors point out that their algorithms have
+many cases, and that they are not as efficient as they could be when some
+items are accessed much more often than others.
+
+**Optimum and biased trees.** Optimum search trees (Knuth, 1971) give the
+minimum average access time, but only if the access probabilities are fixed,
+known in advance and independent, and insertions and deletions are very
+expensive. Biased search trees (Bent, Sleator and Tarjan) combine fast average
+access with fast updates, but their structural constraints are even more
+complicated than those of balanced trees. Finger search trees allow fast access
+near one or more "fingers", at the cost of extra pointers in every node.
+
+**A different goal.** All of these structures are designed to make each single
+operation fast in the worst case. The authors argue that what matters in
+practice is the total time of a sequence of operations, so the better goal is a
+small amortized time. Earlier attempts to rearrange a tree as it is used are
+described under "Earlier heuristics" below.
+
 ### From the conference paper to the journal paper
 
 | | 1983 (STOC) | 1985 (JACM) |
@@ -81,7 +107,10 @@ explanation of why the word "splay" was chosen.
 **Earlier heuristics.** Moving accessed items up was not new. The paper
 discusses single rotation and the "move to root" rule studied by Allen and
 Munro and by Bitner, and explains that neither is efficient in the amortized
-sense. What changes in splaying is the order of the rotations, above all in
+sense. Allen and Munro (1978) started from Rivest's work on self-organizing lists, and
+showed that move to root is efficient on average when the access
+probabilities are fixed and accesses are independent; still, for both
+heuristics some access sequences take Θ(n) time per access. What changes in splaying is the order of the rotations, above all in
 the zig-zig case.
 
 **Logarithms.** All logarithms in the paper's analysis are binary.
