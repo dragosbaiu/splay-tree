@@ -272,6 +272,64 @@ would change the course interface).
 
 ## Complexity analysis
 
+### Amortized analysis
+
+**Potential.** The paper measures the cost of a splay by the number of
+rotations it does, or 1 if there are none. To bound the cost of a whole
+sequence of operations, it assigns a potential Φ to every possible tree and
+defines the amortized cost of an operation as its actual cost plus the change
+in potential. Summing over a sequence of operations, the potential terms
+cancel out:
+
+    total actual cost = total amortized cost + Φ(initial tree) − Φ(final tree)
+
+so a bound on the amortized costs, together with a bound on how much the
+potential can drop, bounds the actual total.
+
+**Weights, sizes and ranks.** Each item i gets a weight w(i) > 0, arbitrary
+but fixed. The weights are parameters of the analysis, not of the algorithm:
+the tree never stores them, and they are not the keys or values. The size s(x)
+of a node is the total weight of the items in its subtree, its rank is
+r(x) = log s(x), and the potential of the tree is the sum of the ranks of all
+its nodes. Intuitively, an unbalanced tree has high potential, and a splay
+that flattens it releases potential that pays for the rotations.
+
+**Access lemma.** The amortized cost of splaying a node x in a tree with root t
+is at most
+
+    3 (r(t) − r(x)) + 1 = O(log(s(t) / s(x)))
+
+**Proof sketch.** Consider one splay step, with y the parent of x and z the
+grandparent, and let r and r′ be the ranks just before and just after the step.
+Only x, y and z can change rank, because every other subtree stays the same.
+The proof shows that a step costs at most 3(r′(x) − r(x)) + 1 if it is a zig,
+and at most 3(r′(x) − r(x)) otherwise.
+
+- Zig: one rotation. y's subtree shrinks and x's grows, so r′(y) ≤ r(y) and
+  r′(x) ≥ r(x), which gives the bound directly.
+- Zig-zig: two rotations. After the step x has exactly z's old subtree, so
+  r′(x) = r(z); also r′(x) ≥ r′(y) and r(y) ≥ r(x). This leaves a cost of at
+  most 2 + r′(x) + r′(z) − 2r(x), and it remains to show that
+  2r′(x) − r(x) − r′(z) ≥ 2. x's old subtree and z's new subtree are disjoint
+  parts of x's new subtree, so s(x) + s′(z) ≤ s′(x). Since log a + log b ≤ −2
+  whenever a, b > 0 and a + b ≤ 1, it follows that r(x) + r′(z) − 2r′(x) ≤ −2,
+  which is the inequality needed.
+- Zig-zag: the same argument, using s′(y) + s′(z) ≤ s′(x), gives an even
+  smaller bound of 2(r′(x) − r(x)).
+
+Adding up the steps of a splay, each step's r′(x) is the next step's r(x), so
+the sum telescopes to 3(r(t) − r(x)), because at the end x is the root. A zig
+can only be the last step of a splay, so the + 1 appears at most once. The
+paper notes that zig-zig is the expensive case, and that halving the depths
+along the access path seems to require treating zig-zig and zig-zag
+differently.
+
+**From the lemma to total time.** If the weights do not change, the size of the
+node holding item i is always between w(i) and the total weight W, so over a
+whole sequence the potential can drop by at most Σ log(W / w(i)). The access
+lemma together with this bound gives the total time of any sequence of
+accesses. The theorems obtained by choosing the weights are in the next
+section.
 ## Experimental evaluation
 
 ## Legacy and real-world use
