@@ -330,6 +330,54 @@ whole sequence the potential can drop by at most Σ log(W / w(i)). The access
 lemma together with this bound gives the total time of any sequence of
 accesses. The theorems obtained by choosing the weights are in the next
 section.
+
+### Theorems and worst case
+
+**Choosing the weights.** The access lemma holds for any positive weights, so
+each choice of weights gives a different bound. Consider a sequence of m
+accesses on a tree with n items.
+
+- Balance theorem. With every weight equal to 1/n, the total access time is
+  O((m + n) log n + m), so O(log n) per access on a long enough sequence, as
+  in a balanced tree.
+- Static optimality theorem. Let q(i) be the number of times item i is
+  accessed. With weights q(i)/m, if every item is accessed at least once the
+  total time is O(m + Σ q(i) log(m / q(i))). Any fixed search tree needs at
+  least this much time for the same accesses, so a splay tree is as efficient,
+  up to a constant factor, as the optimum fixed tree for those frequencies,
+  without knowing them.
+- Static finger theorem. Fix any item f, and number the items 1 to n in
+  symmetric order. With weights 1/(|i − f| + 1)², the total time is
+  O(n log n + m + Σ log(|i_j − f| + 1)), where i_j is the item of the j-th
+  access: accesses close to f are cheap, as in finger search trees.
+- Working set theorem. Let t(j) be the number of different items accessed
+  since the last access to the item of access j. With weights that are
+  reassigned after each access, the total time is O(n log n + m + Σ log(t(j) + 1)):
+  recently used items are cheap to access.
+
+The paper combines the four into a unified theorem, at the cost of a constant
+factor, and extends the balance theorem to sequences that also contain
+insertions and deletions: a sequence of m operations takes
+O(m + Σ log n_j), where n_j is the number of items involved in operation j.
+
+**One operation can take Θ(n).** These bounds are amortized: a single splay at
+a node of depth d takes Θ(d) time. For example, inserting the keys 1, 2, …, n
+in increasing order costs only one rotation per insertion, because each new key
+becomes the right child of the root, but it leaves the tree as a path of n
+nodes with n at the root and 1 at the bottom. Accessing key 1 then takes n
+comparisons and n − 1 rotations. This does not contradict the theorems: the
+cheap insertions increased the potential, and the long splay releases it,
+roughly halving the depth of every node on the path. Our tests build exactly
+this tree with 10⁶ keys and check that the access reaches depth n.
+
+**Space.** A splay tree stores n nodes and no balance information. Our nodes
+hold the key, the value and three pointers (left, right and parent). With
+parent pointers, splaying needs only constant extra space, and so do our
+iterative `inorder` and `clear`; this is why `peak_aux_bytes` stays at 0 in
+our metrics. As mentioned under "Concerns of the time", the paper also shows
+how to avoid the parent pointer, storing two pointers per node at the cost of
+reaching a node's parent in up to two steps.
+
 ## Experimental evaluation
 
 ## Legacy and real-world use
