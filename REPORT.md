@@ -341,6 +341,66 @@ caller resets it when needed.
 
 ## Testing
 
+The tests are in `tests/`. `make test` builds and runs them all and exits with a
+non-zero status if any check fails; `make asan` runs the same tests compiled
+with AddressSanitizer. The checks use a small `CHECK` macro that prints the file
+and line of every failure and counts them, so one failure does not hide the
+others.
+
+**Invariant checker.** After an operation, the checker walks the whole tree
+without recursion and verifies that the keys are in BST order (every key lies
+strictly between the bounds inherited from its ancestors), that each child's
+parent pointer points back to its parent, that the root has no parent, and that
+the number of nodes is the expected one. It reads the tree's private fields
+through a test-only friend class, `TreeInspector`.
+
+**Random tests against `std::map`.** For 20 fixed seeds, the test performs 5000
+random operations, half insertions and half searches, with keys between −200
+and 200, and applies each one both to the splay tree and to a `std::map`, used
+as an oracle. After every operation it checks that `find` gives the same answer
+and value as the map, that an inserted key ends up at the root, that the
+invariants hold and that `inorder` returns exactly the map's keys. If a check
+fails, the seed is printed so the run can be repeated.
+
+**Rotation cases.** For each case of a splaying step, zig, zig-zig and zig-zag,
+and for its mirror image, the test builds a small tree without splaying,
+accesses one node, and compares the exact shape of the result (its preorder)
+with the shape worked out by hand. It also checks that the step counted 1
+rotation for zig and 2 for the other cases.
+
+**Edge cases.** An empty tree (searches fail and leave the output unchanged,
+`inorder` writes nothing, `clear` can be called twice), a single node,
+inserting an existing key (the value is updated and no node is allocated), the
+keys `INT_MIN` and `INT_MAX`, `inorder` with a capacity of zero, smaller or
+larger than the tree, reusing a tree after `clear`, and `find` through a
+`const` reference.
+
+**Large input.** Inserting 10⁶ keys in increasing order, and again in
+decreasing order, turns the tree into a path of 10⁶ nodes. The test checks the
+invariants and the order of `inorder` on this path, accesses the deepest key
+(depth 10⁶), and clears it; another test lets the destructor free such a path.
+These tests would overflow the stack if any of these functions were recursive.
+
+**Metrics.** On a tree of three keys, the test checks the exact values of
+`key_compares`, `rotations`, `max_depth`, `node_allocs` and `peak_aux_bytes`
+after each operation, against counts worked out by hand.
+
+**Memory.** Under `make asan`, AddressSanitizer reports invalid memory accesses
+and, on Linux, memory leaks. All tests pass under it with no errors and no
+leaks.
+
+**Limitations.**
+
+- The tests check correctness, not running time: the amortized bounds are
+  measured by the benchmarks, not by the tests.
+- The random tests use small trees (at most 401 keys). Large trees are only
+  tested with sorted insertions, the worst case for the shape.
+- The metric counts are checked by hand only on a very small tree.
+- Leak detection does not work on macOS, so `make asan` must be run on Linux
+  to check for leaks.
+- Running out of memory in `new` is not tested.
+- The tree is not safe to use from several threads at once: even `find`, which
+  is `const`, restructures the tree.
 ## Complexity analysis
 
 ### Amortized analysis
